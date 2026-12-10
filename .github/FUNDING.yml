@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Fire Sensitivity Calculator</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0e1117;--panel:#161b22;--border:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#ff7a00;--accent2:#ff9433}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(circle at top,#1a1f29,var(--bg));color:var(--text);min-height:100vh;padding:24px 16px;line-height:1.5}
+  .app{max-width:860px;margin:0 auto}
+  header{text-align:center;margin-bottom:24px}
+  h1{font-size:1.9rem;letter-spacing:-.5px}
+  .subtitle{color:var(--muted);margin-top:6px;font-size:.95rem}
+  form{display:grid;gap:18px}
+  fieldset{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px 18px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 18px}
+  legend{padding:0 8px;font-weight:600;color:var(--accent);font-size:.95rem;letter-spacing:.5px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:.85rem;color:var(--muted)}
+  input,select{background:#0d1117;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-size:.95rem;outline:none;transition:border-color .15s}
+  input:focus,select:focus{border-color:var(--accent)}
+  button{cursor:pointer;border:none;border-radius:10px;font-weight:600;transition:transform .1s,background .15s}
+  #generateBtn{background:var(--accent);color:#111;padding:14px;font-size:1rem;letter-spacing:.3px}
+  #generateBtn:hover{background:var(--accent2)}
+  #generateBtn:active{transform:scale(.99)}
+  .hidden{display:none}
+  .result{margin-top:26px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px}
+  .result h2{font-size:1.25rem;margin-bottom:4px}
+  .preset-name{display:inline-block;background:rgba(255,122,0,.12);color:var(--accent);border:1px solid rgba(255,122,0,.35);padding:4px 12px;border-radius:20px;font-size:.8rem;margin-bottom:16px;font-weight:600;letter-spacing:.4px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+  .sens-item{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center}
+  .sens-item .label{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .sens-item .value{font-size:1.7rem;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+  .dpi-info,.notes{background:#0d1117;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:.88rem;color:var(--muted);margin-bottom:12px;line-height:1.6}
+  .notes ul{margin-left:18px;margin-top:6px}
+  .notes li{margin-bottom:4px}
+  .secondary{background:transparent;border:1px solid var(--border);color:var(--text);padding:10px 16px;font-size:.9rem;margin-right:8px;margin-top:6px}
+  .secondary:hover{border-color:var(--accent);color:var(--accent)}
+  footer{margin-top:28px;text-align:center;color:var(--muted);font-size:.78rem;padding-bottom:20px}
+  .warn{background:rgba(255,122,0,.08);border:1px solid rgba(255,122,0,.3);border-radius:10px;padding:12px 16px;font-size:.83rem;color:#ffb066;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Free Fire Sensitivity Calculator</h1>
+    <p class="subtitle">Deterministic, device-aware sensitivity presets — real math, no fake numbers</p>
+  </header>
+
+  <div class="warn">
+    <strong>Honest note:</strong> This computes a personalized <em>starting point</em> from real device and playstyle factors. It cannot guarantee "pro" values — final tuning depends on your hands. Test in training ground.
+  </div>
+
+  <form id="sensitivity-form" autocomplete="off">
+    <fieldset>
+      <legend>Device</legend>
+      <label>Screen Size (inches)
+        <input type="number" id="screenSize" min="4" max="14" step="0.1" value="6.5" required>
+      </label>
+      <label>Screen Resolution
+        <select id="resolution" required>
+          <option value="hd">HD (1280×720)</option>
+          <option value="fhd" selected>FHD (1920×1080)</option>
+          <option value="qhd">QHD (2560×1440)</option>
+          <option value="2k">2K+ (≥2960×1440)</option>
+        </select>
+      </label>
+      <label>Refresh Rate (Hz)
+        <select id="refreshRate" required>
+          <option value="60">60</option>
+          <option value="90" selected>90</option>
+          <option value="120">120</option>
+          <option value="144">144</option>
+        </select>
+      </label>
+      <label>Touch Sampling Rate (Hz)
+        <input type="number" id="touchRate" min="60" max="720" step="10" value="180" required>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Playstyle</legend>
+      <label>Primary Role
+        <select id="role" required>
+          <option value="rusher">Rusher / Entry Fragger</option>
+          <option value="sniper">Sniper</option>
+          <option value="support" selected>Support</option>
+          <option value="igL">IGL / Strategist</option>
+        </select>
+      </label>
+      <label>Preferred Range
+        <select id="range" required>
+          <option value="close">Close Range</option>
+          <option value="mid" selected>Mid Range</option>
+          <option value="long">Long Range</option>
+        </select>
+      </label>
+      <label>Play Style
+        <select id="aggression" required>
+          <option value="aggressive">Aggressive</option>
+          <option value="balanced" selected>Balanced</option>
+          <option value="passive">Passive / Tactical</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Experience &amp; Preference</legend>
+      <label>Skill Level
+        <select id="skill" required>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+          <option value="pro">Pro / Competitive</option>
+        </select>
+      </label>
+      <label>Aim Preference
+        <select id="aimStyle" required>
+          <option value="flick">Flick-heavy</option>
+          <option value="tracking" selected>Tracking / Smooth</option>
+          <option value="hybrid">Hybrid</option>
+        </select>
+      </label>
+      <label>Finger Setup
+        <select id="fingers" required>
+          <option value="2">2-Finger</option>
+          <option value="3">3-Finger</option>
+          <option value="4" selected>4-Finger</option>
+          <option value="5+">5+ Finger</option>
+        </select>
+      </label>
+    </fieldset>
+
+    <button type="submit" id="generateBtn">Generate Settings</button>
+  </form>
+
+  <section id="result" class="result hidden">
+    <h2>Recommended Sensitivity</h2>
+    <div id="presetName" class="preset-name"></div>
+    <div id="sensitivityGrid" class="grid"></div>
+    <div id="dpiInfo" class="dpi-info"></div>
+    <div id="notes" class="notes"></div>
+    <button id="copyBtn" class="secondary">Copy as Text</button>
+    <button id="resetBtn" class="secondary">Reset</button>
+  </section>
+
+  <footer>
+    Deterministic values clamped to Free Fire's in-game range (0–200). Independent tool — not affiliated with Garena.
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   SENSITIVITY ENGINE — pure, deterministic, auditable
+   ============================================================ */
+const FF = (() => {
+  const BOUNDS = { min: 0, max: 200 };
+  const clamp = (v) => Math.min(BOUNDS.max, Math.max(BOUNDS.min, Math.round(v)));
+
+  const RES_FACTOR = { hd: 1.00, fhd: 1.08, qhd: 1.16, "2k": 1.22 };
+  const hzFactor    = (hz) => 0.85 + (hz / 100) * 0.30;
+  const touchFactor = (tsr) => 0.90 + Math.min(tsr, 720) / 1000;
+  const sizeFactor  = (in_) => 1.15 - (Math.min(14, Math.max(4, in_)) - 4) * 0.02;
+
+  function computeBase(device) {
+    const master =
+      (RES_FACTOR[device.resolution] ?? 1.08) *
+      hzFactor(device.refreshRate) *
+      touchFactor(device.touchRate) *
+      sizeFactor(device.screenSize);
+
+    const weights = {
+      general: 100, redDot: 95, scope2x: 90, scope4x: 82,
+      sniper: 70, freeLook: 110, fireButton: 85,
+    };
+    const out = {};
+    for (const [k, w] of Object.entries(weights)) out[k] = w * master;
+    return out;
+  }
+
+  function computeMods(input) {
+    const role = {
+      rusher:  {general:1.10,redDot:1.08,scope2x:.95,scope4x:.85,sniper:.75,freeLook:1.15,fireButton:1.10},
+      sniper:  {general:.90,redDot:.92,scope2x:1.00,scope4x:1.10,sniper:1.15,freeLook:.90,fireButton:.85},
+      support: {general:1.00,redDot:1.00,scope2x:1.00,scope4x:1.00,sniper:1.00,freeLook:1.00,fireButton:1.00},
+      igL:     {general:.95,redDot:.98,scope2x:1.02,scope4x:1.05,sniper:1.05,freeLook:.95,fireButton:.95},
+    }[input.role];
+
+    const range = { close:1.08, mid:1.00, long:0.92 }[input.range];
+    const agg   = { aggressive:1.06, balanced:1.00, passive:0.94 }[input.aggression];
+    const skill = { beginner:0.90, intermediate:1.00, advanced:1.05, pro:1.08 }[input.skill];
+
+    const aim = {
+      flick:    {general:1.06,redDot:1.04,scope2x:.98,scope4x:.94,sniper:.92,freeLook:1.05,fireButton:1.06},
+      tracking: {general:.94,redDot:.96,scope2x:1.02,scope4x:1.06,sniper:1.08,freeLook:.95,fireButton:.94},
+      hybrid:   {general:1.00,redDot:1.00,scope2x:1.00,scope4x:1.00,sniper:1.00,freeLook:1.00,fireButton:1.00},
+    }[input.aimStyle];
+
+    const finger = { "2":0.94, "3":0.98, "4":1.02, "5+":1.06 }[input.fingers] ?? 1.0;
+
+    const out = {};
+    for (const k of Object.keys(role)) {
+      out[k] = role[k] * range * agg * skill * aim[k] * finger;
+    }
+    return out;
+  }
+
+  function presetName(i) {
+    const s = { beginner:"Starter", intermediate:"Balanced", advanced:"Advanced", pro:"Pro" }[i.skill];
+    const r = { rusher:"Rush", sniper:"Snipe", support:"Support", igL:"IGL" }[i.role];
+    return `${s} ${r}`;
+  }
+
+  function calculate(input) {
+    const device = {
+      screenSize: Number(input.screenSize),
+      resolution: input.resolution,
+      refreshRate: Number(input.refreshRate),
+      touchRate: Number(input.touchRate),
+    };
+    const base = computeBase(device);
+    const mods = computeMods(input);
+    const sensitivity = {};
+    for (const k of Object.keys(base)) sensitivity[k] = clamp(base[k] * mods[k]);
+
+    const effectiveDpi = Math.round((sensitivity.general / 100) * device.touchRate * 0.9);
+    return { sensitivity, presetName: presetName(input), device, effectiveDpi };
+  }
+
+  return { calculate };
+})();
+
+/* ============================================================
+   UI WIRING
+   ============================================================ */
+(() => {
+  const form     = document.getElementById("sensitivity-form");
+  const resultEl = document.getElementById("result");
+  const grid     = document.getElementById("sensitivityGrid");
+  const presetEl = document.getElementById("presetName");
+  const dpiEl    = document.getElementById("dpiInfo");
+  const notesEl  = document.getElementById("notes");
+  const copyBtn  = document.getElementById("copyBtn");
+  const resetBtn = document.getElementById("resetBtn");
+
+  const LABELS = {
+    general:"General", redDot:"Red Dot", scope2x:"2x Scope", scope4x:"4x Scope",
+    sniper:"Sniper Scope", freeLook:"Free Look", fireButton:"Fire Button",
+  };
+  let last = null;
+
+  function readForm() {
+    const d = {};
+    for (const el of form.elements) if (el.id) d[el.id] = el.value;
+    return d;
+  }
+
+  function render(res) {
+    presetEl.textContent = `PRESET: ${res.presetName}`;
+    grid.innerHTML = "";
+    for (const [k, v] of Object.entries(res.sensitivity)) {
+      const div = document.createElement("div");
+      div.className = "sens-item";
+      div.innerHTML = `<div class="label">${LABELS[k]}</div><div class="value">${v}</div>`;
+      grid.appendChild(div);
+    }
+    const d = res.device;
+    dpiEl.textContent =
+      `Device: ${d.screenSize}" · ${d.resolution.toUpperCase()} · ${d.refreshRate} Hz · ` +
+      `${d.touchRate} Hz touch → est. effective DPI ${res.effectiveDpi}.`;
+
+    const tips = [
+      "Adjust by ±3–5 in-game if aim feels too loose or too stiff.",
+      "Test in training ground for 10–15 minutes before ranked.",
+    ];
+    if (d.refreshRate >= 120) tips.push("High refresh display: avoid over-flicking, keep motion smooth.");
+    if (d.touchRate >= 240)   tips.push("High touch sampling already boosts responsiveness in these values.");
+    notesEl.innerHTML = `<strong>Tips</strong><ul>${tips.map(t=>`<li>${t}</li>`).join("")}</ul>`;
+
+    resultEl.classList.remove("hidden");
+    resultEl.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    last = FF.calculate(readForm());
+    render(last);
+  });
+
+  copyBtn.addEventListener("click", async () => {
+    if (!last) return;
+    const lines = [`Free Fire Sensitivity — ${last.presetName}`];
+    for (const [k, v] of Object.entries(last.sensitivity)) lines.push(`${LABELS[k]}: ${v}`);
+    const text = lines.join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => copyBtn.textContent = "Copy as Text", 1500);
+    } catch { prompt("Copy manually:", text); }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    form.reset();
+    resultEl.classList.add("hidden");
+    last = null;
+  });
+})();
+</script>
+</body>
+</html>
